@@ -986,3 +986,93 @@ body:has(.camera.full) {
     bottom: 38px;
   }
 }
+
+.title [data-do='mode:3'] {
+  color: var(--green);
+}
+.fileNote {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.7;
+}
+.fileMode .view canvas,
+.fileMode .badge,
+.fileMode .time,
+.fileMode #hint,
+.fileMode #counts {
+  pointer-events: none;
+}
+.fileMode .live ~ #hint:empty,
+.fileMode #hint:empty,
+.fileMode.measuring [data-do='pick'] {
+  display: none;
+}
+.fileMode .view video[controls] {
+  z-index: 1;
+}
+.fileMode .time,
+.fileMode .badge {
+  z-index: 2;
+}
+.fileMode .time {
+  font-size: 16px;
+}
+#progress {
+  flex: 1;
+  min-width: 35px;
+  accent-color: #bdff90;
+}
+#reviewVideo {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34dvh;
+  border-radius: 12px;
+  background: #112e2a;
+  margin: 12px 0;
+}
+.jumpEvents {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-height: 120px;
+  overflow: auto;
+}
+.jumpEvents button {
+  font-size: 12px;
+  padding: 6px;
+}
+@media (max-width: 740px) {
+  .title {
+    flex-wrap: wrap;
+  }
+  .title .seg {
+    width: 100%;
+  }
+  .title .seg button {
+    min-width: 0;
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .title .seg svg {
+    display: none;
+  }
+  .fileMode .time {
+    font-size: 12px;
+  }
+  .fileMode.full .time {
+    font-size: 13px;
+  }
+  .fileMode.full .camBar {
+    flex-wrap: wrap;
+  }
+  #progress {
+    width: 60px;
+  }
+}
+@media (max-width: 355px) {
+  .title .seg button {
+    font-size: 12px;
+  }
+}

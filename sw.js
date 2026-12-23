@@ -1,5 +1,39 @@
-
-const name='rope-983d6c49a85941', files=["app.js","guide.svg","icon.png","icon.svg","icon192.png","index.html","manifest.webmanifest","pose.task","style.css","worker.js","wasm/vision_wasm_internal.js","wasm/vision_wasm_internal.wasm","wasm/vision_wasm_nosimd_internal.js","wasm/vision_wasm_nosimd_internal.wasm"]
-oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files)))
-onactivate=e=>e.waitUntil((async()=>{for(let k of await caches.keys())if(k.startsWith('rope-')&&k!==name)await caches.delete(k);await clients.claim()})())
-onfetch=e=>{if(e.request.method==='GET')e.respondWith((async()=>{let c=await caches.open(name);return await c.match(e.request.mode==='navigate'?'index.html':e.request,{ignoreSearch:true})||fetch(e.request)})())}
+const CACHE='rope-91df696ca02fa3', assets={"app.js":"sha256-6/2ZKYrHs7nmBxqggrcgahJQ9mfKTiwuqA18I3/diyc=","guide.svg":"sha256-Q8SSPscoidW0eXAwpyAA8GrWwUCKt49tDi6abqU48HM=","icon.png":"sha256-xV6aI6soY5G5dK6YlXz/sFuhwS5eLiQv63fXlc0E4hs=","icon.svg":"sha256-VLMnopXs6NhixXDTIeLtiN7iId3/c/OaY1SKXiGyBms=","icon192.png":"sha256-8dnxjzUhi6y2MEggQvD83+0HNNrShPeEflbtq3uJJaY=","index.html":"sha256-wAp280EqNhRcamlAhSfS32xfqzIo4xQrg//khP5Ouac=","manifest.webmanifest":"sha256-jGuL4F26j0sej5+kX+xlRNvYl4Rj6b1EI/KzXPrPYlg=","pose.task":"sha256-WZKeHR7pUodzXd2DOxnPSsRtKbx6/du/Z1PEWWkNV0o=","style.css":"sha256-Gws3l8bRCSEYOvXTYd2jfysL2LY9HKha+XXZN8pDfXY=","wasm/vision_wasm_internal.js":"sha256-SpfiUgulBsaA7Na6as+xRoiK+g4nRtV/IFNSvG67gus=","wasm/vision_wasm_internal.wasm":"sha256-8A7Ecx+qI7PnFNAOiNTRDi31wKQn06K0rm41Jv3RTvc=","wasm/vision_wasm_nosimd_internal.js":"sha256-kn3ve0ZcUbhuSzBg+TZGrKTicSH0uPwEg3huQH6pzx8=","wasm/vision_wasm_nosimd_internal.wasm":"sha256-OCHqmx9/uMVJ7yoGTvXIV1C/N1xUWkn9buoN9EqV8fQ=","worker.js":"sha256-CjS4Cv3mDrrvWhra8h0Q6WKYzSWIWg0AGV3gvx0/8OE="}
+// CACHE and assets are injected by build.mjs. Install a complete, matching release.
+self.oninstall = (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE)
+      const requests = Object.entries(assets).map(
+        ([file, integrity]) =>
+          new Request(new URL(file, self.registration.scope), { cache: 'reload', integrity }),
+      )
+      await cache.addAll(requests)
+      await self.skipWaiting()
+    })(),
+  )
+self.onactivate = (event) =>
+  event.waitUntil(
+    (async () => {
+      await self.clients.claim()
+      for (const key of await caches.keys()) {
+        if (/^rope-[a-f0-9]{14}$/.test(key) && key !== CACHE) await caches.delete(key)
+      }
+      // Only an explicit upgrade link may reload a legacy tab. Leave live lessons alone.
+      for (const tab of await self.clients.matchAll({ type: 'window' })) {
+        if (tab.url === self.registration.scope + '?update=2.0.1')
+          tab.navigate(self.registration.scope).catch(() => {})
+      }
+    })(),
+  )
+self.onfetch = (event) => {
+  const request = event.request
+  if (request.method !== 'GET') return
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE)
+      const key = request.mode === 'navigate' ? 'index.html' : request
+      return (await cache.match(key, { ignoreSearch: true })) || fetch(request)
+    })(),
+  )
+}

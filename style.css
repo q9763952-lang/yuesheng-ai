@@ -1090,3 +1090,8 @@ body:has(.camera.full) {
 @media(max-width:600px){.shotGrid{grid-template-columns:1fr 1fr}.deepnav button{font-size:12px}}
 
 #compareImage canvas{display:block;width:100%;max-width:720px;margin:16px auto}
+.modelTools { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; padding:12px 15px; border-radius:14px; background:#e6f3ed; color:#125745 }
+.modelTools small {display:block; margin-top:4px; line-height:1.5}
+.modelTools button {flex-shrink:0; color:var(--green)}
+#issue {padding:14px; margin:0 0 14px; background:#fff3df; color:#804916; border-radius:12px; overflow-wrap:anywhere}
+#diagnosis {background:#edf6f1; color:#145243; border-radius:12px; padding:14px; overflow-wrap:anywhere; line-height:1.7}
